@@ -35,13 +35,23 @@ jobs:
         run: |
           npm install
           npx cap add android
+
+      - name: Εικονίδιο και splash της WO (από τον φάκελο assets)
+        run: |
+          npx capacitor-assets generate --android \
+            --iconBackgroundColor "#1C1416" --iconBackgroundColorDark "#1C1416" \
+            --splashBackgroundColor "#1C1416" --splashBackgroundColorDark "#1C1416"
           npx cap sync android
 
       - name: Αριθμός έκδοσης
         run: |
           CODE=${{ github.run_number }}
-          sed -i "s/versionCode [0-9]*/versionCode $CODE/" android/app/build.gradle
-          sed -i "s/versionName \"[^\"]*\"/versionName \"${{ inputs.version }}\"/" android/app/build.gradle
+          # δουλεύει και με «versionCode 1» και με «versionCode = 1»
+          sed -E -i "s/(versionCode[[:space:]]*=?[[:space:]]*)[0-9]+/\1$CODE/" android/app/build.gradle
+          sed -E -i "s/(versionName[[:space:]]*=?[[:space:]]*)\"[^\"]*\"/\1\"${{ inputs.version }}\"/" android/app/build.gradle
+          echo "--- έκδοση και Android SDK ---"
+          grep -E "versionCode|versionName" android/app/build.gradle
+          grep -E "minSdkVersion|compileSdkVersion|targetSdkVersion" android/variables.gradle
 
       - name: Keystore (υπογραφή)
         if: env.HAS_KEY == 'true'

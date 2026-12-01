@@ -9,6 +9,9 @@
     "SplashScreen": {
       "launchShowDuration": 600,
       "backgroundColor": "#1C1416"
+    },
+    "SystemBars": {
+      "style": "DARK"
     }
   }
 }
